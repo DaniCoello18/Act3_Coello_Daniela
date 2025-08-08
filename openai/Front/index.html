@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title th:text="${titulo}">Gestión Integral de Publicaciones</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h1 class="text-center mb-4" th:text="${titulo}">Gestión Integral de Publicaciones</h1>
+
+    <div class="mb-4">
+        <h3>Notificaciones</h3>
+        <button id="btnCargar" class="btn btn-primary mb-2">Cargar Notificaciones</button>
+        <ul id="listaNotificaciones" class="list-group"></ul>
+    </div>
+
+    <div class="mb-4">
+        <h3>Login</h3>
+        <form id="loginForm">
+            <div class="mb-3">
+                <label for="username" class="form-label">Usuario</label>
+                <input type="text" class="form-control" id="username" required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="password" required>
+            </div>
+            <button type="submit" class="btn btn-success">Iniciar Sesión</button>
+        </form>
+        <div id="loginResult" class="mt-3"></div>
+    </div>
+</div>
+
+<script>
+    const btnCargar = document.getElementById('btnCargar');
+    const listaNotificaciones = document.getElementById('listaNotificaciones');
+    btnCargar.addEventListener('click', () => {
+        fetch('/api/v1/notificaciones')
+            .then(response => response.json())
+            .then(data => {
+                listaNotificaciones.innerHTML = '';
+                data.forEach(notif => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item';
+                    li.textContent = `ID: ${notif.id} - Mensaje: ${notif.mensaje || notif.descripcion || 'Sin descripción'}`;
+                    listaNotificaciones.appendChild(li);
+                });
+            }).catch(e => alert('Error al cargar notificaciones'));
+    });
+
+    // Login simple, POST al API de auth
+    const loginForm = document.getElementById('loginForm');
+    const loginResult = document.getElementById('loginResult');
+
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.token) {
+                loginResult.innerHTML = `<div class="alert alert-success">Token: ${data.token}</div>`;
+            } else {
+                loginResult.innerHTML = `<div class="alert alert-danger">Error en login</div>`;
+            }
+        })
+        .catch(() => {
+            loginResult.innerHTML = `<div class="alert alert-danger">Error en login</div>`;
+        });
+    });
+</script>
+
+</body>
+</html>
